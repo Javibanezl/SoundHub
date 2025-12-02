@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoundHub - Prototipo de Streaming Latino</title>
+    <style>
+        /* Estilos CSS - UI Moderna y Atractiva */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header mejorado con gradiente */
+        .header {
+            background: linear-gradient(90deg, #1E1E1E 0%, #2a2a3e 100%);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #1DB954;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+    
+        .header h1 {
+            color: #1DB954;
+            margin: 0;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(29, 185, 84, 0.5);
+            letter-spacing: 1px;
+        }
+    
+        .nav-menu {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+    
+        .nav-menu a {
+            color: #b3b3b3;
+            text-decoration: none;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-radius: 25px;
+            position: relative;
+        }
+    
+        .nav-menu a:hover {
+            color: #ffffff;
+            background: rgba(29, 185, 84, 0.2);
+            transform: translateY(-2px);
+        }
+    
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: #1DB954;
+            transition: width 0.3s ease;
+        }
+    
+        .nav-menu a:hover::after {
+            width: 60%;
+        }
+
+        /* Área de Contenido */
+        .main-content {
+            padding: 30px;
+            flex-grow: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Títulos de sección mejorados */
+        .main-content h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #1DB954, #1ed760);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Tarjetas de Canciones mejoradas */
+        .song-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+    
+        .song-card {
+            background: linear-gradient(135deg, #282828 0%, #1a1a1a 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+    
+        .song-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(29, 185, 84, 0.1), rgba(30, 215, 96, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+    
+        .song-card:hover::before {
+            opacity: 1;
+        }
+    
+        .song-card:hover {
+            transform: translateY(-8px);
+            border-color: #1DB954;
+            box-shadow: 0 10px 30px rgba(29, 185, 84, 0.3);
+        }
+    
+        .song-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+    
+        .song-card h4 {
+            margin: 10px 0 5px 0;
+            font-size: 16px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            position: relative;
+            z-index: 1;
+            font-weight: 600;
+        }
+    
+        .song-card p {
+           margin: 0;
+           font-size: 13px;
+           color: #b3b3b3;
+           position: relative;
+           z-index: 1;
+        }
+
+        /* Botones mejorados */
+        button, .btn {
+            background: linear-gradient(135deg, #1DB954 0%, #1ed760 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(29, 185, 84, 0.3);
+        }
+    
+        button:hover, .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(29, 185, 84, 0.5);
+        } 
+    
+        button:disabled {
+            background: #535353;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Input mejorado */
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select {
+           width: 100%;
+           padding: 12px 15px;
+           margin: 8px 0;
+           border-radius: 8px;
+           border: 2px solid #333;
+           background-color: #1a1a1a;
+           color: #ffffff;
+           transition: all 0.3s ease;
+           font-size: 14px;
+        }
+    
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1DB954;
+            box-shadow: 0 0 15px rgba(29, 185, 84, 0.3);
+        }
+
+        /* Reproductor mejorado */
+        .player {
+            position: sticky;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(90deg, #1a1a1a 0%, #2a2a2a 100%);
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            border-top: 3px solid #1DB954;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+        }
+    
+        .player-info {
+            flex-grow: 1;
+            margin-left: 20px;
+        }
+    
+        .player-info h4 {
+            margin: 0;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+        }
+    
+        .player-info p {
+            margin: 5px 0 0 0;
+            font-size: 13px;
+            color: #b3b3b3;
+        }
+    
+        .player-controls button {
+            background: rgba(29, 185, 84, 0.2);
+            border: 2px solid #1DB954;
+            color: #ffffff;
+            font-size: 24px;
+            width: 45px;
+            height: 45px;
+            margin: 0 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    
+        .player-controls button:hover {
+            background: #1DB954;
+            transform: scale(1.1);
+        }
+    
+        .progress-bar {
+            flex-grow: 2;
+            height: 6px;
+            background-color: #333;
+            border-radius: 3px;
+            margin: 0 25px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+    
+        .progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #1DB954, #1ed760);
+            border-radius: 3px;
+            position: relative;
+            transition: width 0.1s linear;
+        }
+    
+        .progress::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(29, 185, 84, 0.8);
+        }
+
+        /* Modales mejorados */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(5px);
+            padding-top: 60px;
+        }
+    
+        .modal-content {
+            background: linear-gradient(135deg, #2a2a3e 0%, #1a1a2e 100%);
+            margin: 5% auto;
+            padding: 30px;
+            border: 2px solid #1DB954;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 50px rgba(29, 185, 84, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+    
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    
+        .modal-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #333;
+            gap: 10px;
+        }
+    
+        .modal-tabs button {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: #b3b3b3;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 8px 8px 0 0;
+        }
+    
+        .modal-tabs button.active {
+            color: #1DB954;
+            background: rgba(29, 185, 84, 0.1);
+            border-bottom: 3px solid #1DB954;
+        }
+
+        .auth-form {
+            display: none;
+        }
+    
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+    
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+ 
+        /* Playlist Cards */
+        .playlist-card {
+            background: linear-gradient(135deg, #2a2a3e 0%, #1a1a2e 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border: 2px solid #333;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+    
+        .playlist-card:hover {
+            border-color: #1DB954;
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(29, 185, 84, 0.2);
+        }
+    
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+    
+        .playlist-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1DB954;
+        }
+    
+        .playlist-count {
+            background: rgba(29, 185, 84, 0.2);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #1ed760;
+        }
+
+        /* Tabla Admin mejorada */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+    
+        table tr {
+            transition: background 0.3s ease;
+        }
+    
+        table tr:hover {
+            background: rgba(29, 185, 84, 0.1);
+        }
+    
+        table th {
+            background: linear-gradient(135deg, #1DB954 0%, #1ed760 100%);
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+        }
+    
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #333;
+        }
+
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+    
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+    
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #1DB954, #1ed760);
+            border-radius: 5px;
+        }
+    
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1ed760;
+        }
+
+        /* Badges y etiquetas */
+        .badge-premium {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        /* Secciones de perfil */
+        .profile-section {
+            background: linear-gradient(135deg, #2a2a3e 0%, #1a1a2e 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 2px solid #333;
+            transition: all 0.3s ease;
+        }
+    
+        .profile-section:hover {
+            border-color: #1DB954;
+            box-shadow: 0 5px 20px rgba(29, 185, 84, 0.2);
+        }
+    
+        .profile-section h3 {
+            color: #1DB954;
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        /* Animaciones adicionales */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    
+        .loading {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="audioPlayer" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <h2>Bienvenido a SoundHub</h2>
+
+            <div class="modal-tabs">
+                <button class="tab-button active" onclick="showAuthTab('login')">Iniciar Sesión</button>
+                <button class="tab-button" onclick="showAuthTab('register')">Registrarse</button>
+            </div>
+
+            <div id="loginForm" class="auth-form active">
+                <p>Accede con tus credenciales.</p>
+                <input type="email" id="loginEmail" placeholder="Correo Electrónico (ej: premium@test.com)">
+                <input type="password" id="loginPassword" placeholder="Contraseña">
+                <button onclick="loginUser()">Iniciar Sesión</button>
+            </div>
+
+            <div id="registerForm" class="auth-form">
+                <p>Crea tu cuenta gratuita de SoundHub.</p>
+
+                <input type="text" id="registerUsername" placeholder="Nombre de Usuario">
+                <input type="email" id="registerEmail" placeholder="Correo Electrónico">
+                <input type="password" id="registerPassword" placeholder="Contraseña (Mín. 6 caracteres)">
+                <input type="password" id="registerConfirmPassword" placeholder="Confirmar Contraseña">
+
+                <!-- NUEVO: Clave administrativa -->
+                <input type="password" id="adminKey" placeholder="Clave Administrativa (solo si aplica)">
+    
+                <button onclick="registerUser()">Registrar Cuenta</button>
+            </div>
+
+            <p style="font-size: 12px; color: #b3b3b3;">--- o accede con redes sociales ---</p>
+            <button style="background-color: #4267B2;">Iniciar con Facebook (OAuth 2.0)</button>
+            <button style="background-color: #DB4437;">Iniciar con Google (OAuth 2.0)</button>
+        </div>
+    </div>
+
+    <div id="adModal" class="modal">
+        <div class="modal-content">
+            <h3>¡Atención! Pausa para un Anuncio</h3>
+            <p>Este mensaje simula la publicidad para **Usuarios Gratuitos**</p>
+            <p style="font-size: 14px; color: #1DB954;">*Tu reproducción continuará en 5 segundos...*</p>
+            <button onclick="closeAdModal()">Omitir (Simulado)</button>
+        </div>
+    </div>
+
+    <header class="header">
+        <h1>SoundHub</h1>
+        <nav class="nav-menu">
+            <a href="#" onclick="showSection('inicio')">Inicio</a>
+            <a href="#" onclick="showSection('buscar')">Buscar</a>
+            <a href="#" onclick="showSection('biblioteca')">Mi Biblioteca</a>
+            <a href="#" onclick="showSection('premium')">Premium</a>
+            <a href="#" onclick="showSection('perfil')">Perfil</a>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <section id="inicio">
+            <h2>Recomendaciones para ti</h2>
+            <p style="color: #b3b3b3;">Basado en tu historial y artistas latinoamericanos.</p>
+            <div class="song-grid">
+                <div class="song-card">
+                    <img src="https://via.placeholder.com/150/800080/FFFFFF?text=Cumbia" alt="Album 1" 
+                        onclick="startPlayback('Cumbia del Sol', 'Los Cumbieros', false)">
+                    <h4>Cumbia del Sol</h4>
+                    <p>Los Cumbieros</p>
+                    <button onclick="event.stopPropagation(); mostrarPlaylistsParaAgregar('Cumbia del Sol', 'Los Cumbieros')" 
+                            style="margin-top: 10px; padding: 8px 15px; font-size: 12px;">
+                        ➕ Agregar a Playlist
+                    </button>
+                </div>
+                
+                <div class="song-card">
+                    <img src="https://via.placeholder.com/150/FFD700/000000?text=Balada" alt="Album 2"
+                        onclick="startPlayback('Balada Triste', 'María Paz', true)">
+                    <h4>Balada Triste</h4>
+                    <p>María Paz</p>
+                    <span class="badge-premium">⭐ PREMIUM</span>
+                    <button onclick="event.stopPropagation(); mostrarPlaylistsParaAgregar('Balada Triste', 'María Paz')" 
+                            style="margin-top: 10px; padding: 8px 15px; font-size: 12px;">
+                        ➕ Agregar a Playlist
+                    </button>
+                </div>
+                
+                <div class="song-card">
+                    <img src="https://via.placeholder.com/150/FF4500/FFFFFF?text=Reggaeton" alt="Album 3"
+                        onclick="startPlayback('Reggaeton Lento', 'J-Flow', false)">
+                    <h4>Reggaeton Lento</h4>
+                    <p>J-Flow</p>
+                    <button onclick="event.stopPropagation(); mostrarPlaylistsParaAgregar('Reggaeton Lento', 'J-Flow')" 
+                            style="margin-top: 10px; padding: 8px 15px; font-size: 12px;">
+                        ➕ Agregar a Playlist
+                    </button>
+                </div>
+                
+                <div class="song-card">
+                    <img src="https://via.placeholder.com/150/00FFFF/000000?text=Salsa" alt="Album 4"
+                        onclick="startPlayback('Salsa Urbana', 'Sazón Total', true)">
+                    <h4>Salsa Urbana</h4>
+                    <p>Sazón Total</p>
+                    <span class="badge-premium">⭐ PREMIUM</span>
+                    <button onclick="event.stopPropagation(); mostrarPlaylistsParaAgregar('Salsa Urbana', 'Sazón Total')" 
+                            style="margin-top: 10px; padding: 8px 15px; font-size: 12px;">
+                        ➕ Agregar a Playlist
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="buscar" style="display:none;">
+            <h2>Buscar Artistas y Canciones</h2>
+            <p>Simulación del Servicio de Catálogo Musical (500.000 canciones).</p>
+            <input type="text" id="searchInput" placeholder="Escribe 'Cumbia' o 'Salsa' para probar la búsqueda..." 
+                   onkeyup="simulateSearch()"
+                   style="width: 80%; max-width: 400px; padding: 10px; margin-bottom: 20px; border-radius: 5px; border: 1px solid #535353; background-color: #282828; color: #ffffff;">
+            
+            <div id="searchResults" class="song-grid">
+                <p>Empieza a escribir para ver resultados de prueba...</p>
+            </div>
+        </section>
+        
+        <section id="biblioteca" style="display:none;">
+            <h2>🎵 Mi Biblioteca</h2>
+            <p style="color: #b3b3b3; margin-bottom: 25px;">Gestiona tus playlists y canciones favoritas</p>
+    
+            <button onclick="crearPlaylist()" 
+                    style="margin-bottom: 25px;">
+                ➕ Nueva Playlist
+            </button>
+
+            <div id="listaPlaylists" class="loading"></div>
+
+            <!-- Modal para ver detalles de playlist -->
+            <div id="playlistDetailModal" class="modal">
+                <div class="modal-content" style="max-width: 600px;">
+                    <h2 id="playlistDetailTitle">Mi Playlist</h2>
+                    <p id="playlistDetailCount" style="color: #1DB954;"></p>
+            
+                    <hr style="border-color: #333; margin: 20px 0;">
+            
+                    <h3 style="color: #1DB954;">Canciones en esta Playlist</h3>
+                    <div id="playlistSongs" style="max-height: 300px; overflow-y: auto; margin: 20px 0;"></div>
+            
+                    <hr style="border-color: #333; margin: 20px 0;">
+            
+                    <button onclick="cerrarPlaylistDetail()" style="background: #ff4444;">
+                        Cerrar
+                    </button>
+            
+                    <button onclick="eliminarPlaylistCompleta()" style="background: #ff4444; margin-left: 10px;">
+                        🗑️ Eliminar Playlist
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="premium" style="display:none;">
+            <h2>SoundHub Premium</h2>
+            <p>Acceso a descargas offline y sin publicidad</p>
+    
+            <!-- Botón de suscripción (solo visible para usuarios FREE) -->
+            <button id="btnSuscribirsePremium" 
+                style="background-color: #1DB954; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer;">
+                Suscribirse a Premium
+            </button>
+    
+            <!-- Mensaje para usuarios que ya son Premium -->
+            <div id="mensajePremiumActivo" style="display: none;">
+                <p style="color: #1DB954; font-size: 18px;">✅ Ya eres usuario Premium</p>
+                <p>Disfruta de música sin interrupciones y descarga tus canciones favoritas.</p>
+            </div>
+        </section>
+
+        <section id="perfil" style="display:none;">
+            <h2>Mi Perfil</h2>
+            <p id="perfil-info">Información de tu cuenta</p>
+    
+            <div style="background-color: #282828; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h3>Información de Usuario</h3>
+                <p><strong>Nombre:</strong> <span id="perfil-username">-</span></p>
+                <p><strong>Email:</strong> <span id="perfil-email">-</span></p>
+                <p><strong>Tipo de Cuenta:</strong> <span id="perfil-rol" style="color: #1DB954;">-</span></p>
+            </div>
+    
+            <!-- Opciones solo para Premium -->
+            <div id="perfil-premiumOpciones" style="display: none; background-color: #282828; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h3>⭐ Opciones Premium</h3>
+                <p>Configura la calidad de audio para descargas:</p>
+                <select style="padding: 10px; background-color: #121212; color: white; border: 1px solid #1DB954; border-radius: 5px;">
+                    <option value="normal">Normal (128 kbps)</option>
+                    <option value="alta">Alta (256 kbps)</option>
+                    <option value="maxima" selected>Máxima (320 kbps)</option>
+                </select>
+            </div>
+    
+            <!-- Botón de suscripción para usuarios Free -->
+            <div id="perfil-suscripcion" style="display: none;">
+                <button onclick="showSection('premium')" 
+                    style="background-color: #1DB954; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer;">
+                    🚀 Actualizar a Premium
+                </button>
+            </div>
+    
+            <hr style="margin: 30px 0; border-color: #333;">
+    
+            <p><a href="#" onclick="cerrarSesion()" style="color: #ff4444; text-decoration: none; font-weight: bold;">Cerrar Sesión</a></p>
+        </section>
+
+        <section id="admin" style="display:none;">
+            <h2>Panel Administrador</h2>
+            <p>Gestión de usuarios del sistema.</p>
+            <div id="adminUserList">
+                Cargando usuarios...
+            </div>
+        </section>
+
+        <section id="panelArtista" style="display:none;">
+            <h2>Panel del Artista</h2>
+            <p>Aquí puedes subir tus canciones y gestionar tu catálogo.</p>
+
+            <h3>Subir Canción Nueva</h3>
+            <input id="tituloCancion" placeholder="Título de la canción" style="padding:8px;width:60%;">
+            <input id="generoCancion" placeholder="Género (opcional)" style="padding:8px;width:60%;">
+            <button onclick="subirCancion()" 
+                    style="background:#1DB954;padding:10px;color:white;border:none;border-radius:6px;">
+                Subir Canción
+            </button>
+
+            <hr>
+            <h3>Mis Canciones</h3>
+            <div id="listaCancionesArtista">Cargando...</div>
+        </section>
+
+
+    </main>
+
+    <div class="player">
+        <img id="current-album-art" 
+            src="https://via.placeholder.com/60/1DB954/FFFFFF?text=♪" 
+            alt="Carátula" 
+            style="width: 60px; height: 60px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+
+        <div class="player-info">
+            <h4 id="current-song-title" style="margin-bottom: 5px;">Ninguna Canción Reproduciéndose</h4>
+            <p id="current-artist-name">Toca una canción para empezar</p>
+        </div>
+        
+        <div class="player-controls" style="display: flex; align-items: center; gap: 5px;">
+            <button onclick="previousTrack()" title="Anterior">⏮</button>
+            <button id="play-pause-btn" 
+                    onclick="togglePlayback()" 
+                    style="width: 50px; height: 50px; font-size: 20px;"
+                    title="Reproducir/Pausar">▶</button>
+            <button onclick="nextTrack()" title="Siguiente">⏭</button>
+        </div>
+
+        <div class="progress-bar" onclick="seekTo(event)" style="position: relative;">
+            <div class="progress" id="playback-progress"></div>
+        </div>
+        
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <button id="volume-btn" 
+                    onclick="toggleMute()" 
+                    style="padding: 8px 12px; font-size: 16px;"
+                    title="Volumen">🔊</button>
+            
+            <button id="download-btn" 
+                    style="background-color: #535353; color: white; padding: 8px 15px; border-radius: 4px; font-size: 12px;" 
+                    disabled
+                    title="Descargar (Solo Premium)">
+                💾 Descargar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const audioPlayer = document.getElementById('audioPlayer');
+        let isPlaying = false;
+        let isPremium = false; 
+    
+        // ✅ DECLARAR VARIABLES GLOBALES (ESTO FALTABA)
+        let loggedUser = null;
+        let loggedUserId = null;
+        let loggedUserRol = null;
+    
+        let currentSong = { title: '', artist: '', isPremiumTrack: false };
+        let adInterval = null;
+        // Variable global para la playlist seleccionada
+        let playlistSeleccionada = null;
+
+        // Base de datos estática para la simulación de búsqueda
+        const staticCatalog = [
+            { title: 'Cumbia del Sol', artist: 'Los Cumbieros', tags: ['cumbia', 'latino', 'pop'] },
+            { title: 'Ritmo Caliente', artist: 'Sabor Latino', tags: ['salsa', 'ritmo'] },
+            { title: 'Balada Triste', artist: 'María Paz', tags: ['balada', 'pop'] },
+            { title: 'Reggaeton Lento', artist: 'J-Flow', tags: ['reggaeton', 'urbano'] },
+            { title: 'Salsa Urbana', artist: 'Sazón Total', tags: ['salsa', 'urbana'] },
+            { title: 'Vallenato Alegre', artist: 'Los Vallenatos', tags: ['vallenato', 'folklore'] },
+            { title: 'Pop Latino Hits', artist: 'Estrella Pop', tags: ['pop', 'latino'] },
+            { title: 'Rock en Español', artist: 'La Banda Rockera', tags: ['rock', 'español'] },
+            { title: 'Bachata Nocturna', artist: 'Corazón Bachatero', tags: ['bachata', 'romántica'] },
+            { title: 'Electro Fiesta', artist: 'DJ Latino', tags: ['electrónica', 'fiesta'] }
+        ];
+
+        // Manejar las pestañas Login/Registro
+        function showAuthTab(tabName) {
+            document.querySelectorAll('.auth-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabName + 'Form').classList.add('active');
+            document.querySelector(`.modal-tabs button[onclick="showAuthTab('${tabName}')"]`).classList.add('active');
+        }
+
+        // Mostrar Modal de Autenticación al cargar
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.getElementById('authModal').style.display = 'block';
+            showAuthTab('login');
+            updatePlayerUI();
+        });
+
+        // ✅ RF02 - Login CORREGIDO
+        async function loginUser() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            console.log('🔐 Intentando login con:', email);
+
+            try {
+                const response = await fetch('http://localhost:3000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                console.log('📦 Respuesta del servidor:', data);
+
+                if (!response.ok) {
+                    alert(data.error || 'Credenciales incorrectas.');
+                    return;
+                }
+
+                // ✅ Guardamos los datos del usuario
+                loggedUser = data.username;
+                loggedUserId = data.userId;
+                loggedUserRol = data.rol;
+
+                console.log('✅ Login exitoso:');
+                console.log('   Usuario:', loggedUser);
+                console.log('   ID:', loggedUserId);
+                console.log('   Rol:', loggedUserRol);
+
+                alert(`Bienvenido ${loggedUser}. Rol: ${loggedUserRol}`);
+
+                
+                isPremium = (loggedUserRol === 'premium' || loggedUserRol === 'artista' || loggedUserRol === 'admin');
+
+                // Cerrar modal
+                document.getElementById('authModal').style.display = 'none';
+                updatePlayerUI();
+            
+                //✅ IMPORTANTE: Llamar DESPUÉS de guardar las variables
+                actualizarUIporRol();
+
+            } catch (err) {
+                console.error('❌ Error:', err);
+                alert('Error de conexión con el servidor.');
+            }
+        }
+
+        // ✅ RF01 - Registro CORREGIDO
+        async function registerUser() {
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const adminKey = document.getElementById('adminKey').value;
+
+            if (!username || !email.includes('@') || password.length < 6 || password !== confirmPassword) {
+                alert('Error: revisa los campos antes de continuar.');
+                return;
+            }
+
+            console.log('📝 Registrando usuario:', { username, email, adminKey: adminKey ? 'SÍ' : 'NO' });
+
+            try {
+                const response = await fetch('http://localhost:3000/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password, adminKey })
+                });
+
+                const data = await response.json();
+                console.log('📦 Respuesta registro:', data);
+
+                if (!response.ok) {
+                    alert(data.error || 'Error al registrar.');
+                    return;
+                }
+
+                alert(`✅ Registro exitoso para ${username}.\nRol asignado: ${data.rol}`);
+                document.getElementById('loginEmail').value = email;
+                showAuthTab('login');
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                alert('Error de conexión con el servidor.');
+            }
+        }
+
+        // Navegación
+        function showSection(id) {
+            console.log('📄 Mostrando sección:', id);
+    
+            document.querySelectorAll('section').forEach(section => {
+                section.style.display = 'none';
+            });
+
+            document.getElementById(id).style.display = 'block';
+
+            // Ejecutar funciones específicas según la sección
+            if (id === 'perfil') {
+                actualizarPerfil();
+            }
+
+            if (id === 'biblioteca') {
+                cargarPlaylists();
+            }
+    
+            if (id === 'premium') {
+                // Actualizar visibilidad del botón al entrar a la sección
+                actualizarSeccionPremium();
+            }
+    
+            if (id === 'panelArtista') {
+                cargarCancionesArtista();
+            }
+        }
+
+        // RF03 - Iniciar Reproducción - MEJORADO
+        function startPlayback(title, artist, isPremiumTrack) {
+            console.log('🎵 Intentando reproducir:', title, 'por', artist);
+            
+            if (isPremiumTrack && !isPremium) {
+                alert('Esta es una canción Premium. ¡Suscríbete para escucharla!');
+                return;
+            }
+
+            stopPlayback();
+            currentSong = { title, artist, isPremiumTrack };
+            
+            if (!isPremium) {
+                showAdModal();
+            } else {
+                actualStartPlayback();
+            }
+        }
+
+        function actualStartPlayback() {
+            console.log('▶️ Iniciando reproducción de:', currentSong.title);
+            
+            document.getElementById('current-song-title').innerText = currentSong.title;
+            document.getElementById('current-artist-name').innerText = currentSong.artist;
+            document.getElementById('play-pause-btn').innerText = '⏸';
+            isPlaying = true;
+            
+            // Intentar reproducir audio real
+            audioPlayer.play()
+                .then(() => {
+                    console.log('✅ Audio reproduciéndose correctamente');
+                    startProgressSimulation();
+                })
+                .catch(error => {
+                    console.warn("⚠️ Autoplay bloqueado, usando simulación:", error);
+                    // Si el autoplay está bloqueado, simular reproducción
+                    startProgressSimulation();
+                    
+                    // Mostrar mensaje al usuario
+                    setTimeout(() => {
+                        alert('💡 Tip: Haz click en el botón ▶ del reproductor para activar el audio');
+                    }, 500);
+                });
+        }
+
+        function togglePlayback() {
+            if (currentSong.title === '') {
+                alert('Selecciona una canción primero.');
+                return;
+            }
+            
+            isPlaying = !isPlaying;
+            document.getElementById('play-pause-btn').innerText = isPlaying ? '⏸' : '▶';
+            
+            console.log(isPlaying ? '▶️ Reproduciendo' : '⏸ Pausado');
+
+            if (isPlaying) {
+                audioPlayer.play()
+                    .then(() => {
+                        console.log('✅ Audio reproduciendo');
+                        startProgressSimulation();
+                    })
+                    .catch(error => {
+                        console.log('⚠️ Error al reproducir:', error);
+                        // Continuar con la simulación aunque el audio no funcione
+                        startProgressSimulation();
+                    });
+            } else {
+                audioPlayer.pause();
+                clearInterval(adInterval);
+            }
+        }
+
+        function stopPlayback() {
+            console.log('⏹ Deteniendo reproducción');
+            clearInterval(adInterval);
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+            isPlaying = false;
+            document.getElementById('playback-progress').style.width = '0%';
+            document.getElementById('play-pause-btn').innerText = '▶';
+        }
+
+        function startProgressSimulation() {
+            if (!isPlaying) return;
+            
+            console.log('📊 Iniciando barra de progreso');
+            
+            const progressElement = document.getElementById('playback-progress');
+            const duration = 180; // 3 minutos de simulación
+            let progress = 0;
+            
+            clearInterval(adInterval); // Limpiar cualquier intervalo anterior
+            
+            // Intentar usar la duración real del audio si está disponible
+            const audioDuration = audioPlayer.duration;
+            
+            if (!isNaN(audioDuration) && isFinite(audioDuration)) {
+                console.log('✅ Usando duración real del audio:', Math.floor(audioDuration), 'segundos');
+                
+                // Progreso basado en el audio real
+                adInterval = setInterval(() => {
+                    if (isPlaying) {
+                        const realProgress = (audioPlayer.currentTime / audioDuration) * 100;
+                        progressElement.style.width = realProgress + '%';
+                        
+                        // Actualizar tiempo
+                        const currentTime = Math.floor(audioPlayer.currentTime);
+                        const totalTime = Math.floor(audioDuration);
+                        document.getElementById('current-song-title').innerText = 
+                            `${currentSong.title} (${formatTime(currentTime)} / ${formatTime(totalTime)})`;
+
+                        if (audioPlayer.ended) {
+                            console.log('✅ Canción terminada');
+                            stopPlayback();
+                            setTimeout(() => {
+                                alert('🎵 Canción finalizada');
+                            }, 100);
+                        }
+                    }
+                }, 100);
+            } else {
+                console.log('⚠️ Audio no cargado, usando simulación de 3 minutos');
+                
+                // Simulación sin audio
+                adInterval = setInterval(() => {
+                    if (isPlaying) {
+                        progress += 1;
+                        const percentage = (progress / duration) * 100;
+                        progressElement.style.width = percentage + '%';
+                        
+                        // Actualizar tiempo
+                        document.getElementById('current-song-title').innerText = 
+                            `${currentSong.title} (${formatTime(progress)} / ${formatTime(duration)})`;
+
+                        if (progress >= duration) {
+                            console.log('✅ Simulación completada');
+                            stopPlayback();
+                            setTimeout(() => {
+                                alert('🎵 Canción finalizada (simulación)');
+                            }, 100);
+                        }
+                    }
+                }, 1000);
+            }
+        }
+
+        // Función auxiliar para formatear tiempo
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function showAdModal() {
+            console.log('📢 Mostrando publicidad');
+            stopPlayback();
+            document.getElementById('adModal').style.display = 'block';
+            
+            let countdown = 5;
+            const countdownEl = document.querySelector('#adModal p:last-of-type');
+            countdownEl.innerText = `*Tu reproducción continuará en ${countdown} segundos...*`;
+
+            const adCountdownInterval = setInterval(() => {
+                countdown--;
+                countdownEl.innerText = `*Tu reproducción continuará en ${countdown} segundos...*`;
+                
+                if (countdown <= 0) {
+                    clearInterval(adCountdownInterval);
+                    closeAdModal();
+                }
+            }, 1000);
+        }
+
+        function closeAdModal() {
+            console.log('✅ Cerrando publicidad');
+            document.getElementById('adModal').style.display = 'none';
+            actualStartPlayback();
+        }
+
+        function updatePlayerUI() {
+            const downloadBtn = document.getElementById('download-btn');
+            if (isPremium) {
+                downloadBtn.disabled = false;
+                downloadBtn.style.backgroundColor = '#1DB954';
+                downloadBtn.onclick = () => alert('Descarga: Archivo encriptado y guardado para modo offline');
+            } else {
+                downloadBtn.disabled = true;
+                downloadBtn.style.backgroundColor = '#535353';
+                downloadBtn.onclick = null;
+            }
+        }
+
+        // Función mejorada para simular búsqueda
+        function simulateSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = '';
+
+            if (query.length < 2) {
+                resultsContainer.innerHTML = '<p style="color: #b3b3b3;">Empieza a escribir para ver resultados...</p>';
+                return;
+            }
+
+            const filteredSongs = staticCatalog.filter(song => 
+                song.title.toLowerCase().includes(query) || 
+                song.artist.toLowerCase().includes(query) ||
+                song.tags.some(tag => tag.includes(query))
+            );
+
+            if (filteredSongs.length > 0) {
+                filteredSongs.forEach(song => {
+                    const isPremiumTrack = song.title.includes('Balada Triste') || song.title.includes('Salsa Urbana');
+                    const premiumTag = isPremiumTrack ? '<span class="badge-premium">⭐ PREMIUM</span>' : '';
+                    
+                    // Aseguramos que las comillas no rompan el string usando .replace
+                    const safeTitle = song.title.replace(/'/g, "\\'");
+                    const safeArtist = song.artist.replace(/'/g, "\\'");
+            
+                    const card = `
+                        <div class="song-card">
+                            <img src="https://via.placeholder.com/150/1DB954/FFFFFF?text=${song.tags[0].toUpperCase()}" 
+                                 alt="Album"
+                                 onclick="startPlayback('${safeTitle}', '${safeArtist}', ${isPremiumTrack})">
+                            <h4>${song.title}</h4>
+                            <p>${song.artist}</p>
+                            ${premiumTag}
+                            <button onclick="event.stopPropagation(); mostrarPlaylistsParaAgregar('${safeTitle}', '${safeArtist}')" 
+                                    style="margin-top: 10px; padding: 8px 15px; font-size: 12px;">
+                                ➕ Agregar a Playlist
+                            </button>
+                        </div>
+                    `;
+                    resultsContainer.innerHTML += card;
+                });
+            } else {
+                resultsContainer.innerHTML = `<p style="color: #ff4444;">No se encontraron resultados para "${query}".</p>`;
+            }
+        }
+
+        // ✅ ACTUALIZAR UI POR ROL - CORREGIDO
+        function actualizarUIporRol() {
+            console.log('🎭 Actualizando UI para rol:', loggedUserRol);
+
+            // Limpiar botones previos
+            const existingAdminBtn = document.getElementById('adminPanelBtn');
+            const existingArtistaBtn = document.getElementById('artistaPanelBtn');
+    
+            if (existingAdminBtn) existingAdminBtn.remove();
+            if (existingArtistaBtn) existingArtistaBtn.remove();
+
+            // Si es admin → mostrar el panel admin
+            if (loggedUserRol === 'admin') {
+                console.log('👑 Creando enlace Admin');
+        
+                const adminLink = document.createElement('a');
+                adminLink.id = 'adminPanelBtn';
+                adminLink.href = '#';
+                adminLink.innerText = 'Panel Admin';
+                adminLink.style.cssText = 'color: #ff4444; font-weight: bold; margin: 0 15px;';
+                adminLink.onclick = (e) => {
+                    e.preventDefault();
+                    showSection('admin');
+                    cargarUsuariosAdmin();
+                };
+
+                document.querySelector('.nav-menu').appendChild(adminLink);
+            }
+
+            // Si es artista → mostrar el panel artista
+            if (loggedUserRol === 'artista') {
+                console.log('🎤 Creando enlace Artista');
+        
+                const artistaLink = document.createElement('a');
+                artistaLink.id = 'artistaPanelBtn';
+                artistaLink.href = '#';
+                artistaLink.innerText = 'Panel Artista';
+                artistaLink.style.cssText = 'color: #1DB954; font-weight: bold; margin: 0 15px;';
+                artistaLink.onclick = (e) => {
+                    e.preventDefault();
+                   showSection('panelArtista');
+                   cargarCancionesArtista();
+                };
+
+                document.querySelector('.nav-menu').appendChild(artistaLink);
+            }
+
+            // Si es premium, artista o admin → permitir descargas y acceso premium
+            if (loggedUserRol === 'premium' || loggedUserRol === 'artista' || loggedUserRol === 'admin') {
+                console.log('⭐ Usuario con acceso Premium detectado:', loggedUserRol);
+                isPremium = true; 
+                updatePlayerUI();
+            } else {
+                console.log('👤 Usuario Free');
+                isPremium = false;
+                updatePlayerUI();
+            }
+ 
+            // ✅ CONTROLAR VISIBILIDAD DEL BOTÓN DE SUSCRIPCIÓN
+            const btnSuscribirse = document.getElementById('btnSuscribirsePremium');
+            const mensajePremium = document.getElementById('mensajePremiumActivo');
+    
+            if (btnSuscribirse && mensajePremium) {
+                if (loggedUserRol === 'free') {
+                   // Usuario FREE → Mostrar botón de suscripción
+                   btnSuscribirse.style.display = 'inline-block';
+                   mensajePremium.style.display = 'none';
+                   console.log('💵 Botón de suscripción visible para usuario FREE');
+                } else {
+                   // Premium, artista, admin → Ocultar botón, mostrar mensaje
+                   btnSuscribirse.style.display = 'none';
+                   mensajePremium.style.display = 'block';
+                   console.log('✅ Botón de suscripción oculto para rol:', loggedUserRol);
+                }
+            }
+        }
+
+        async function cargarUsuariosAdmin() {
+            const container = document.getElementById('adminUserList');
+            container.innerHTML = 'Cargando usuarios...';
+
+            const res = await fetch('http://localhost:3000/usuarios');
+            const usuarios = await res.json();
+
+            let html = `
+                <table style="width:100%; border-collapse: collapse; margin-top:20px;">
+                    <tr style="background:#1DB954; color:white;">
+                        <th style="padding:8px; border:1px solid #333;">ID</th>
+                        <th style="padding:8px; border:1px solid #333;">Usuario</th>
+                        <th style="padding:8px; border:1px solid #333;">Email</th>
+                        <th style="padding:8px; border:1px solid #333;">Rol</th>
+                        <th style="padding:8px; border:1px solid #333;">Acciones</th>
+                    </tr>
+            `;
+
+            usuarios.forEach(u => {
+                html += `
+                    <tr>
+                        <td style="padding:8px; border:1px solid #333;">${u.id}</td>
+                        <td style="padding:8px; border:1px solid #333;">${u.username}</td>
+                        <td style="padding:8px; border:1px solid #333;">${u.email}</td>
+                        <td style="padding:8px; border:1px solid #333;">${u.rol}</td>
+                        <td style="padding:8px; border:1px solid #333;">
+                            <select onchange="cambiarRol(${u.id}, this.value)" style="padding:5px; background:#121212; color:white;">
+                                <option value="">Cambiar...</option>
+                                <option value="free">Free</option>
+                                <option value="premium">Premium</option>
+                                <option value="artista">Artista</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += "</table>";
+            container.innerHTML = html;
+        }
+
+        async function cambiarRol(userId, nuevoRol) {
+            if (!nuevoRol) return;
+        
+            const res = await fetch(`http://localhost:3000/usuarios/${userId}/rol`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ rol: nuevoRol })
+            });
+
+            const data = await res.json();
+            alert(data.message);
+            cargarUsuariosAdmin();
+        }
+
+        async function subirCancion() {
+            const titulo = document.getElementById('tituloCancion').value;
+            const genero = document.getElementById('generoCancion').value;
+
+            if (!titulo) {
+                alert("Debes ingresar un título.");
+                return;
+            }
+
+            const res = await fetch('http://localhost:3000/canciones', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    artista_id: loggedUserId,
+                    titulo,
+                    genero
+                })
+            });
+
+            const data = await res.json();
+            alert(data.message);
+        
+            document.getElementById('tituloCancion').value = '';
+            document.getElementById('generoCancion').value = '';
+          
+            cargarCancionesArtista();
+        }
+
+        async function cargarCancionesArtista() {
+            const cont = document.getElementById('listaCancionesArtista');
+            cont.innerHTML = 'Cargando canciones...';
+
+            const res = await fetch(`http://localhost:3000/canciones/${loggedUserId}`);
+            const canciones = await res.json();
+
+            if (canciones.length === 0) {
+                cont.innerHTML = "<p>No has subido canciones aún.</p>";
+                return;
+            }
+
+            cont.innerHTML = "";
+
+            canciones.forEach(c => {
+                cont.innerHTML += `
+                    <div style="padding:10px;background:#222;margin-bottom:10px;border-radius:6px;">
+                        <strong>${c.titulo}</strong> ${c.genero ? `(${c.genero})` : ''}
+                        <br>Reproducciones: ${c.reproducciones || 0}
+                        <br>
+                        <button onclick="eliminarCancion(${c.id})" 
+                                style="background:#ff4444;padding:5px;color:white;border:none;border-radius:4px;margin-top:5px;cursor:pointer;">
+                            Eliminar
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        async function eliminarCancion(id) {
+            if (!confirm("¿Seguro que deseas eliminar esta canción?")) return;
+
+            const res = await fetch(`http://localhost:3000/canciones/${id}`, {
+                method: 'DELETE'
+            });
+
+            const data = await res.json();
+            alert(data.message);
+            cargarCancionesArtista();
+        }
+
+        function actualizarPerfil() {
+            const rol = loggedUserRol;
+    
+            // Actualizar información básica
+            document.getElementById("perfil-username").innerText = loggedUser || '-';
+            document.getElementById("perfil-email").innerText = loggedUserId ? `usuario${loggedUserId}@soundhub.cl` : '-';
+            document.getElementById("perfil-rol").innerText = rol ? rol.toUpperCase() : '-';
+
+            // Ocultar todo primero
+            document.getElementById("perfil-premiumOpciones").style.display = "none";
+            document.getElementById("perfil-suscripcion").style.display = "none";
+
+            // Mostrar según rol
+            if (rol === "premium") {
+                document.getElementById("perfil-premiumOpciones").style.display = "block";
+                console.log('⭐ Mostrando opciones Premium en perfil');
+            }
+
+            if (rol === "free") {
+                document.getElementById("perfil-suscripcion").style.display = "block";
+                console.log('💵 Mostrando botón de suscripción en perfil');
+            }
+        }
+
+        function cerrarSesion() {
+            // Limpiar variables
+            loggedUser = null;
+            loggedUserId = null;
+            loggedUserRol = null;
+            isPremium = false;
+    
+            // Detener reproducción
+            stopPlayback();
+    
+            // Limpiar UI
+            document.getElementById('adminPanelBtn')?.remove();
+            document.getElementById('artistaPanelBtn')?.remove();
+    
+            // Mostrar modal de login
+            document.getElementById('authModal').style.display = 'block';
+            showAuthTab('login');
+    
+            // Volver a inicio
+            showSection('inicio');
+    
+            console.log('👋 Sesión cerrada');
+            alert('Has cerrado sesión correctamente');
+        }
+
+        function actualizarSeccionPremium() {
+            const btnSuscribirse = document.getElementById('btnSuscribirsePremium');
+            const mensajePremium = document.getElementById('mensajePremiumActivo');
+    
+            if (loggedUserRol === 'free') {
+                btnSuscribirse.style.display = 'inline-block';
+                mensajePremium.style.display = 'none';
+            } else {
+                btnSuscribirse.style.display = 'none';
+                mensajePremium.style.display = 'block';
+            }
+        }
+
+        // ==========================================
+        // FUNCIONES DE PLAYLIST MEJORADAS
+        // ==========================================
+
+        async function cargarPlaylists() {
+            if (!loggedUserId) {
+                document.getElementById('listaPlaylists').innerHTML = '<p>Debes iniciar sesión para ver tus playlists.</p>';
+                return;
+            }       
+    
+            const cont = document.getElementById('listaPlaylists');
+            cont.innerHTML = '<p class="loading">Cargando playlists...</p>';
+
+            try {
+                const res = await fetch(`http://localhost:3000/playlists/${loggedUserId}`);
+                const playlists = await res.json();
+
+                cont.innerHTML = '';
+
+                if (playlists.length === 0) {
+                    cont.innerHTML = '<p style="color: #b3b3b3;">No tienes playlists aún. ¡Crea tu primera playlist!</p>';
+                    return;
+                }
+
+                for (const pl of playlists) {
+                    // Obtener cantidad de canciones
+                    const resCanciones = await fetch(`http://localhost:3000/playlists/${pl.id}/canciones`);
+                    const canciones = await resCanciones.json();
+            
+                    const card = `
+                        <div class="playlist-card" onclick="verDetallePlaylist(${pl.id}, '${pl.nombre}')">
+                            <div class="playlist-header">
+                                <span class="playlist-title">🎵 ${pl.nombre}</span>
+                                <span class="playlist-count">${canciones.length} canciones</span>
+                            </div>
+                            <p style="color: #b3b3b3; margin: 5px 0 0 0; font-size: 13px;">
+                                Click para ver detalles y gestionar canciones
+                            </p>
+                        </div>
+                    `;
+                    cont.innerHTML += card;
+                }
+            } catch (error) {
+                console.error('Error al cargar playlists:', error);
+                cont.innerHTML = '<p style="color: #ff4444;">Error al cargar playlists</p>';
+            }
+        }
+
+        async function verDetallePlaylist(playlistId, nombre) {
+            playlistSeleccionada = playlistId;
+    
+            document.getElementById('playlistDetailTitle').innerText = nombre;
+            document.getElementById('playlistDetailModal').style.display = 'block';
+    
+            const songsContainer = document.getElementById('playlistSongs');
+            songsContainer.innerHTML = '<p class="loading">Cargando canciones...</p>';
+    
+            try {
+                const res = await fetch(`http://localhost:3000/playlists/${playlistId}/canciones`);
+                const canciones = await res.json();
+        
+                document.getElementById('playlistDetailCount').innerText = 
+            `       ${canciones.length} ${canciones.length === 1 ? 'canción' : 'canciones'}`;
+        
+                if (canciones.length === 0) {
+                    songsContainer.innerHTML = '<p style="color: #b3b3b3;">Esta playlist está vacía. Agrega canciones desde la sección de búsqueda.</p>';
+                    return;
+                }
+        
+                songsContainer.innerHTML = '';
+                canciones.forEach(c => {
+                    const songItem = `
+                        <div style="background: #1a1a2e; padding: 15px; margin: 10px 0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #333;">
+                            <div style="flex-grow: 1;">
+                                <strong style="color: #fff; font-size: 15px;">${c.cancion_titulo}</strong>
+                                <p style="color: #b3b3b3; margin: 5px 0 0 0; font-size: 13px;">${c.cancion_artista}</p>
+                            </div>
+                            <div>
+                                <button onclick="reproducirDesdePlaylist('${c.cancion_titulo}', '${c.cancion_artista}')" 
+                                        style="padding: 8px 15px; margin-right: 5px; font-size: 12px;">
+                                    ▶ Reproducir
+                                </button>
+                                <button onclick="eliminarCancionDePlaylist(${playlistId}, ${c.id})" 
+                                        style="background: #ff4444; padding: 8px 12px; font-size: 12px;">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    songsContainer.innerHTML += songItem;
+                });
+            } catch (error) {
+                console.error('Error al cargar canciones:', error);
+                songsContainer.innerHTML = '<p style="color: #ff4444;">Error al cargar canciones</p>';
+            }
+        }
+
+        function cerrarPlaylistDetail() {
+            document.getElementById('playlistDetailModal').style.display = 'none';
+            playlistSeleccionada = null;
+            cargarPlaylists(); // Refrescar la lista
+        }
+
+        async function eliminarCancionDePlaylist(playlistId, cancionId) {
+            if (!confirm('¿Eliminar esta canción de la playlist?')) return;
+    
+            try {
+                const res = await fetch(`http://localhost:3000/playlists/${playlistId}/canciones/${cancionId}`, {
+                    method: 'DELETE'
+                });
+        
+                const data = await res.json();
+                alert(data.message);
+                verDetallePlaylist(playlistId, document.getElementById('playlistDetailTitle').innerText);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al eliminar canción');
+            }
+        }
+
+        async function eliminarPlaylistCompleta() {
+            if (!playlistSeleccionada) return;
+    
+            const nombre = document.getElementById('playlistDetailTitle').innerText;
+            if (!confirm(`¿Estás seguro de eliminar la playlist "${nombre}" y todas sus canciones?`)) return;
+    
+            try {
+                const res = await fetch(`http://localhost:3000/playlists/${playlistSeleccionada}`, {
+                    method: 'DELETE'
+                });
+        
+                const data = await res.json();
+                alert(data.message);
+                cerrarPlaylistDetail();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al eliminar playlist');
+            }
+        }       
+
+        function reproducirDesdePlaylist(titulo, artista) {
+            // Verificar si es premium
+            const isPremiumTrack = titulo.includes('Balada Triste') || titulo.includes('Salsa Urbana');
+            startPlayback(titulo, artista, isPremiumTrack);
+            cerrarPlaylistDetail();
+        }
+
+        // Modal para seleccionar playlist al agregar canción
+        function mostrarPlaylistsParaAgregar(titulo, artista) {
+            if (!loggedUserId) {
+                alert('Debes iniciar sesión para agregar canciones a playlists');
+                return;
+            }
+    
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h2>Agregar a Playlist</h2>
+                    <p style="color: #1DB954; margin: 10px 0;">
+                        <strong>${titulo}</strong><br>
+                        <span style="color: #b3b3b3; font-size: 14px;">${artista}</span>
+                    </p>
+                    <div id="playlistSelector" style="margin: 20px 0;"></div>
+                    <button onclick="this.closest('.modal').remove()" style="background: #ff4444;">
+                        Cancelar
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+    
+            cargarPlaylistsParaSelector(titulo, artista);
+        }
+
+        // ---- Mejora: generar botones del modal usando addEventListener (evita errores de comillas/onclick dinámico) ----
+        async function cargarPlaylistsParaSelector(titulo, artista) {
+            const container = document.getElementById('playlistSelector');
+            if (!container) return;
+            container.innerHTML = '<p class="loading">Cargando tus playlists...</p>';
+
+            try {
+                const res = await fetch(`http://localhost:3000/playlists/${loggedUserId}`);
+                const playlists = await res.json();
+
+                if (!Array.isArray(playlists) || playlists.length === 0) {
+                    container.innerHTML = '';
+                    const info = document.createElement('p');
+                    info.style.color = '#b3b3b3';
+                    info.textContent = 'No tienes playlists aún.';
+                    container.appendChild(info);
+
+                    const crearBtn = document.createElement('button');
+                    crearBtn.style.marginTop = '10px';
+                    crearBtn.textContent = 'Crear Nueva Playlist';
+                    crearBtn.addEventListener('click', () => crearPlaylistYAgregar(titulo, artista));
+                    container.appendChild(crearBtn);
+                    return;
+                }
+
+                container.innerHTML = '';
+                playlists.forEach(pl => {
+                    const btn = document.createElement('button');
+                    btn.style.width = '100%';
+                    btn.style.margin = '5px 0';
+                    btn.style.textAlign = 'left';
+                    btn.style.padding = '15px';
+                    btn.textContent = `🎵 ${pl.nombre}`;
+                    btn.addEventListener('click', () => agregarCancionAPlaylist(pl.id, titulo, artista));
+                    container.appendChild(btn);
+                });
+            } catch (error) {
+                console.error('Error:', error);
+                container.innerHTML = '<p style="color: #ff4444;">Error al cargar playlists</p>';
+            }
+        }
+
+        async function agregarCancionAPlaylist(playlistId, titulo, artista) {
+            console.log("Intentando agregar:", titulo, "a playlist", playlistId);
+            try {
+                const res = await fetch(`http://localhost:3000/playlists/${playlistId}/canciones`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        titulo: titulo,   // Esto coincide con lo que espera el req.body del backend
+                        artista: artista
+                    })
+                });
+        
+                const data = await res.json();
+                
+                if (!res.ok) {
+                    throw new Error(data.error || "Error en el servidor");
+                }
+
+                alert(`✅ "${titulo}" agregada a la playlist`);
+                
+                // Cerrar el modal de selección si existe
+                document.querySelector('.modal:last-of-type')?.remove();
+                
+                // Si estamos viendo el detalle de esa playlist, refrescarlo
+                if (playlistSeleccionada == playlistId) {
+                    const tituloPlaylist = document.getElementById('playlistDetailTitle').innerText;
+                    verDetallePlaylist(playlistId, tituloPlaylist);
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al agregar canción: ' + error.message);
+            }
+        }
+
+        async function crearPlaylistYAgregar(titulo, artista) {
+            const nombre = prompt("Nombre de la nueva playlist:");
+            if (!nombre) return;
+    
+            try {
+                const res = await fetch('http://localhost:3000/playlists', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: loggedUserId, nombre })
+                });
+        
+                const data = await res.json();
+        
+                if (res.ok) {
+                    await agregarCancionAPlaylist(data.playlistId, titulo, artista);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al crear playlist');
+            }
+        }
+
+        // ---- Función faltante: Crear playlist (simple) ----
+        async function crearPlaylist() {
+            if (!loggedUserId) {
+                alert('Debes iniciar sesión para crear una playlist.');
+                return;
+            }
+
+            const nombre = prompt("Nombre de la nueva playlist:");
+            if (!nombre) return;
+
+            try {
+                const res = await fetch('http://localhost:3000/playlists', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: loggedUserId, nombre })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    alert(data.error || 'Error al crear la playlist');
+                    return;
+                }
+
+                alert('✅ Playlist creada correctamente.');
+                // refrescar la vista si estamos en Biblioteca
+                if (document.getElementById('biblioteca').style.display !== 'none') {
+                    cargarPlaylists();
+                }
+            } catch (err) {
+                console.error('Error creando playlist:', err);
+                alert('Error de conexión al crear playlist');
+            }
+        }
+
+        // Funciones adicionales del reproductor
+        function previousTrack() {
+            alert('⏮ Función "Anterior" - Por implementar con cola de reproducción');
+            // Aquí podrías implementar una cola de canciones
+        }
+
+        function nextTrack() {
+            alert('⏭ Función "Siguiente" - Por implementar con cola de reproducción');
+            // Aquí podrías implementar una cola de canciones
+        }
+
+        function seekTo(event) {
+            if (!isPlaying && currentSong.title === '') {
+                alert('No hay canción reproduciéndose');
+                return;
+            }
+            
+            const progressBar = event.currentTarget;
+            const clickX = event.offsetX;
+            const width = progressBar.offsetWidth;
+            const percentage = (clickX / width);
+            
+            if (!isNaN(audioPlayer.duration) && isFinite(audioPlayer.duration)) {
+                audioPlayer.currentTime = audioPlayer.duration * percentage;
+                console.log('⏩ Saltando a:', Math.floor(audioPlayer.currentTime), 'segundos');
+            } else {
+                console.log('⏩ Seek no disponible en modo simulación');
+            }
+        }
+
+        function toggleMute() {
+            audioPlayer.muted = !audioPlayer.muted;
+            const volumeBtn = document.getElementById('volume-btn');
+            volumeBtn.innerText = audioPlayer.muted ? '🔇' : '🔊';
+            console.log(audioPlayer.muted ? '🔇 Mute activado' : '🔊 Mute desactivado');
+        }
+
+        // Detectar cuando el audio está listo
+        audioPlayer.addEventListener('loadedmetadata', () => {
+            console.log('📻 Audio cargado - Duración:', Math.floor(audioPlayer.duration), 'segundos');
+        });
+
+        audioPlayer.addEventListener('error', (e) => {
+            console.error('❌ Error al cargar audio:', e);
+            console.log('⚠️ Continuando con simulación visual');
+        });
+
+
+    </script>
+</body>
+</html>
